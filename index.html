@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echoes of Judea: A Text Adventure</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for the game text */
+        #game-text p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        /* Custom styles for choice buttons */
+        .choice-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0.75rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #374151; /* gray-700 */
+            color: white;
+            border: 1px solid #4B5563; /* gray-600 */
+            transition: all 0.2s ease-in-out;
+        }
+        .choice-button:hover {
+            background-color: #4B5563; /* gray-600 */
+            border-color: #6B7280; /* gray-500 */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .choice-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-3xl bg-gray-800 rounded-lg shadow-2xl overflow-hidden">
+        <header class="p-6 bg-gray-700 border-b border-gray-600">
+            <h1 class="text-3xl font-bold text-center text-white">Echoes of Judea</h1>
+            <p class="text-center text-gray-300 text-sm mt-1">A Text Adventure of Faith, Fortune, and Romance</p>
+        </header>
+        
+        <main class="p-6 md:p-8">
+            <!-- Game text area -->
+            <div id="game-text" class="mb-6 min-h-[200px] text-lg">
+                <!-- Story content will be injected here by JavaScript -->
+            </div>
+            
+            <!-- Choices area -->
+            <div id="choices" class="border-t border-gray-700 pt-6">
+                <!-- Choice buttons will be injected here by JavaScript -->
+            </div>
+        </main>
+        
+        <footer class="p-4 bg-gray-700 text-center text-xs text-gray-400 border-t border-gray-600">
+            <p>Created by Reto. All rights reserved... or whatever.</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- GAME STATE ---
+        const gameTextElement = document.getElementById('game-text');
+        const choicesElement = document.getElementById('choices');
+
+        // Player state
+        let playerState = {
+            name: "Traveler",
+            romance: {
+                elara: 0,
+                marcus: 0,
+                simon: 0,
+                asher: 0,
+                miriam: 0,
+            },
+            notoriety: 0,
+            faith: 0,
+        };
+
+        // --- GAME NODES (STORY) ---
+        const story = {
+            start: {
+                text: [
+                    "The dust of the road cakes your sandals as you arrive at the gates of Jerusalem. It's a city teeming with life, simmering with tension. Roman legionaries patrol the walls, merchants hawk their wares in Greek and Aramaic, and pilgrims cluster near the great Temple.",
+                    "You are a traveler, seeking... something. What is it that brought you to this volatile crossroads of the world?"
+                ],
+                choices: [
+                    { text: "Fortune. I heard this is a city of opportunity.", next: "market_intro" },
+                    { text: "Answers. I'm searching for a deeper meaning to my life.", next: "temple_intro" },
+                    { text: "Escape. I'm running from a past I'd rather forget.", next: "tavern_intro" }
+                ]
+            },
+            
+            // --- STORY BRANCHES ---
+            market_intro: {
+                text: [
+                    "You head straight for the bustling marketplace. The air is thick with the smell of spices, livestock, and sweat. You notice a merchant stall, more organized than the others, run by a woman with sharp eyes and fine robes from Alexandria.",
+                    "She's arguing with a Roman quartermaster about a shipment of wine. She handles the soldier with a mix of practiced charm and steel."
+                ],
+                choices: [
+                    { text: "Approach her after the soldier leaves. She looks like she knows things.", next: "meet_elara" },
+                    { text: "Ignore her and look for the Roman barracks. They might have work.", next: "meet_marcus" },
+                    { text: "Find a quiet corner to observe the crowd.", next: "observe_zealot" }
+                ]
+            },
+            
+            temple_intro: {
+                text: [
+                    "You're drawn to the magnificent Temple. In its outer courts, various teachers and mystics debate with students. One man, sitting simply on the steps, draws a crowd not with shouts, but with quiet, compelling words about kindness and a 'kingdom' within.",
+                    "His name, you learn, is Asher. He pauses and his gaze meets yours, seeming to look right through you."
+                ],
+                choices: [
+                    { text: "Sit and listen to his words.", next: "meet_asher" },
+                    { text: "He seems... dangerous. Keep your distance.", next: "market_intro" },
+                    { text: "Look for a more traditional priest.", next: "temple_priest" }
+                ]
+            },
+            
+            tavern_intro: {
+                text: [
+                    "You seek the anonymity of a smoky tavern in the lower city. The mood is tense. In a dark corner, a man with a fiery beard speaks in hushed, angry tones to a small group.",
+                    "He talks of 'vipers in the Temple' and 'Roman dogs.' He notices you watching and his hand rests on the hilt of a knife."
+                ],
+                choices: [
+                    { text: "Buy a round for his table. Show you're friendly.", next: "meet_simon" },
+                    { text: "Leave immediately. This is trouble you don't need.", next: "market_intro" }
+                ]
+            },
+
+            // --- CHARACTER MEETINGS ---
+            meet_elara: {
+                text: [
+                    "The soldier leaves, grumbling. You approach the merchant. 'Elara of Alexandria,' she says, offering a small cup of wine. 'You're new here. And you look... useful.'",
+                    "'I'm looking for opportunities,' you reply.",
+                    "Her smile is calculating. 'Opportunities are my trade. But they require trust. And sometimes, a willingness to bend the rules. What say you, traveler?'"
+                ],
+                onChoice: (choice) => { playerState.romance.elara += choice; },
+                choices: [
+                    { text: "'I'm very willing to... bend.' (Flirt)", next: "elara_flirt", effect: 1 },
+                    { text: "'I'm a hard worker and trustworthy.' (Professional)", next: "elara_work", effect: 0 },
+                    { text: "'I'm not sure I like what you're implying.'", next: "market_intro", effect: -1 }
+                ]
+            },
+            
+            meet_marcus: {
+                text: [
+                    "You find the Antonia Fortress, the heart of Roman power. A Centurion, Marcus, is drilling his men. He's tough but fair. He dismisses them and turns to you, his gaze appraising.",
+                    "'Lost, or looking for trouble?' his voice is rough.",
+                    "'Neither,' you say. 'Just looking for an honest living.'",
+                    "He snorts. 'Honesty is a rare coin in this city. But I need someone who can keep their eyes open and their mouth shut. Can you do that?'"
+                ],
+                onChoice: (choice) => { playerState.romance.marcus += choice; },
+                choices: [
+                    { text: "'I'm very good at... watching.' (Flirt)", next: "marcus_flirt", effect: 1 },
+                    { text: "'I can be whatever you need me to be.' (Obedient)", next: "marcus_work", effect: 0 },
+                    { text: "'I don't take orders from Romans.'", next: "tavern_intro", effect: -1 }
+                ]
+            },
+            
+            meet_asher: {
+                text: [
+                    "You sit among the crowd. Asher's words are simple, yet they challenge everything you thought you knew. He speaks of forgiving debts, loving enemies, and finding wealth not in coin but in spirit.",
+                    "After he finishes, he walks over to you. 'Your heart is loud, traveler. What burden do you carry?'"
+                ],
+                onChoice: (choice) => { playerState.romance.asher += choice; },
+                choices: [
+                    { text: "'A burden only you could understand.' (Intrigued)", next: "asher_flirt", effect: 1 },
+                    { text: "'The burden of an empty coin purse.' (Practical)", next: "asher_work", effect: 0 },
+                    { text: "'My burdens are my own.' (Defensive)", next: "temple_priest", effect: -1 }
+                ]
+            },
+            
+            meet_simon: {
+                text: [
+                    "You slide a jug of wine onto their table. The man, Simon, nods curtly. 'A drink won't buy my trust. But it's a start. We are sons of Judea, drowning in Roman filth. Are you with us, or with them?'"
+                ],
+                onChoice: (choice) => { playerState.romance.simon += choice; },
+                choices: [
+                    { text: "'I am with anyone who fights with such passion.' (Flirt)", next: "simon_flirt", effect: 1 },
+                    { text: "'I'm just a traveler. I hate Rome as much as anyone.' (Ally)", next: "simon_work", effect: 0 },
+                    { text: "'I don't want any trouble.' (Cowardly)", next: "market_intro", effect: -1 }
+                ]
+            },
+            
+            // --- SECOND-STEP PLOTS (Example stubs) ---
+            elara_flirt: {
+                text: [
+                    "Elara laughs, a low, appreciative sound. 'You're bold. I like that. I have a... delicate shipment I need escorted tonight, past the city gates. It requires discretion... and a steady hand. Interested?'",
+                    "(Elara Romance +1)"
+                ],
+                choices: [
+                    { text: "'I'll be your steady hand.'", next: "end_stub" },
+                    { text: "'Sounds too risky.'", next: "end_stub" }
+                ]
+            },
+            
+            marcus_flirt: {
+                text: [
+                    "Marcus raises an eyebrow. 'Is that so? We'll see. I need you to... watch... a certain merchant in the market. Elara of Alexandria. She moves too much wine, and I think not all of it has the Emperor's seal.'",
+                    "(Marcus Romance +1)"
+                ],
+                choices: [
+                    { text: "'I'll be your eyes and ears.'", next: "end_stub" },
+                    { text: "'Spy on a civilian? I'm not sure.'", next: "end_stub" }
+                ]
+            },
+            
+            asher_flirt: {
+                text: [
+                    "Asher smiles gently. 'All burdens can be understood, and all can be set down. But it requires a leap of faith. Will you walk with us for a time? We are heading to a small village in Galilee. You might find what you seek there.'",
+                    "(Asher Romance +1)"
+                ],
+                choices: [
+                    { text: "'I will walk with you.'", next: "end_stub" },
+                    { text: "'I can't leave the city right now.'", next: "end_stub" }
+                ]
+            },
+            
+            simon_flirt: {
+                text: [
+                    "Simon's eyes blaze. 'Passion! Yes! We need more of that. Less talk, more action! Tonight, we make the Romans *feel* our passion. We are... \"liberating\" ... a crate of their weapons. We need another blade.'",
+                    "(Simon Romance +1)"
+                ],
+                choices: [
+                    { text: "'My blade is yours.'", next: "end_stub" },
+                    { text: "'This is madness. I'm out.'", next: "end_stub" }
+                ]
+            },
+            
+            // Other stubs for non-romance paths
+            elara_work: { text: ["'Good. I have a shipment that needs guarding. Standard pay.'"], choices: [{ text: "Continue...", next: "end_stub" }] },
+            marcus_work: { text: ["'Fine. Report to the barracks at dawn. You'll be cleaning stables.'"], choices: [{ text: "Continue...", next: "end_stub" }] },
+            asher_work: { text: ["'An empty purse is the lightest burden. Go to the market, find a man named Joseph, he can offer you honest work.'"], choices: [{ text: "Continue...", next: "end_stub" }] },
+            simon_work: { text: ["'Good. We have... work... for those who hate Rome. Watch. Wait for our signal.'"], choices: [{ text: "Continue...", next: "end_stub" }] },
+            observe_zealot: { text: ["You watch from a distance and see the fiery man, Simon, slip a knife to another man. This is a dangerous crowd."], choices: [{ text: "Continue...", next: "tavern_intro" }] },
+            temple_priest: { text: ["You find a priest. He tells you to purify yourself and make the proper sacrifice. It feels... hollow."], choices: [{ text: "Continue...", next: "market_intro" }] },
+
+            // End stub
+            end_stub: {
+                text: [
+                    "And so your journey truly begins...",
+                    "This is a short demo. More story branches would continue from here, tracking your relationships and choices."
+                ],
+                choices: [
+                    { text: "Restart the adventure.", next: "start" }
+                ]
+            }
+        };
+
+        // --- GAME ENGINE ---
+        
+        /**
+         * Starts the game or moves to a new node.
+         * @param {string} nodeName - The key of the story node to display.
+         */
+        function showNode(nodeName) {
+            const node = story[nodeName];
+            if (!node) {
+                console.error(`Story node "${nodeName}" not found!`);
+                return;
+            }
+            
+            // 1. Clear previous text and choices
+            gameTextElement.innerHTML = '';
+            choicesElement.innerHTML = '';
+            
+            // 2. Display the story text
+            node.text.forEach(paragraph => {
+                const pElement = document.createElement('p');
+                pElement.textContent = paragraph;
+                gameTextElement.appendChild(pElement);
+            });
+            
+            // 3. Display the choices
+            if (node.choices) {
+                node.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.textContent = choice.text;
+                    button.className = 'choice-button';
+                    button.onclick = () => {
+                        // Run any onChoice function for this node
+                        if (node.onChoice) {
+                            // Pass the 'effect' value (or 0 if undefined) to the onChoice function
+                            node.onChoice(choice.effect || 0);
+                        }
+                        
+                        // Move to the next node
+                        showNode(choice.next);
+                    };
+                    choicesElement.appendChild(button);
+                });
+            }
+            
+            // Scroll to the top of the game text
+            gameTextElement.scrollTop = 0;
+        }
+
+        // --- INITIALIZE GAME ---
+        // Start the game at the 'start' node when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            showNode('start');
+        });
+
+    </script>
+</body>
+</html>
